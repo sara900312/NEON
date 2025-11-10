@@ -1,35 +1,51 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from './components/routing/ProtectedRoute'
+import { AuthProvider } from './providers/AuthProvider'
+import { AuthLayout } from './layouts/AuthLayout'
+import { RootLayout } from './layouts/RootLayout'
+import { DashboardPage } from './pages/dashboard/DashboardPage'
+import { HomePage } from './pages/home/HomePage'
+import { LoginPage } from './pages/auth/LoginPage'
+import { RegisterPage } from './pages/auth/RegisterPage'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function AuthRoutes() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <AuthLayout>
+      <Outlet />
+    </AuthLayout>
   )
 }
 
-export default App
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <section className="neo-card flex flex-col items-start gap-4">
+      <h1 className="text-3xl font-semibold text-gradient">{title}</h1>
+      <p className="text-sm text-muted">
+        This section is part of Neo&apos;s roadmap. Integrate Supabase collections and AI recommendations here to unlock the full
+        cinematic experience.
+      </p>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route element={<AuthRoutes />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route element={<RootLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="favorites" element={<PlaceholderPage title="Favorites & Watch Later" />} />
+            <Route path="notifications" element={<PlaceholderPage title="Notifications" />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
+  )
+}
